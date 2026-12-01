@@ -1,0 +1,1852 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>لوحة العرض اليومية — مدرسة عباد بن بشر للبنين</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800;900&family=Tajawal:wght@500;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-canvas: #ece8df;
+      --surface: rgba(252, 250, 245, 0.96);
+      --surface-solid: #ffffff;
+      --surface-subtle: #f3efe6;
+      --surface-tint: #e8eef2;
+      --ink-primary: #132238;
+      --ink-secondary: #2f425c;
+      --ink-muted: #5a6c82;
+
+      --navy-950: #0d1b2e;
+      --navy-900: #152c4a;
+      --navy-800: #1e3f66;
+      --teal-700: #115e59;
+      --teal-600: #0f766e;
+      --teal-50: #effaf8;
+      --teal-100: #cceee8;
+
+      --amber-700: #b45309;
+      --amber-600: #d97706;
+      --amber-50: #fffbeb;
+      --amber-100: #fde68a;
+
+      --emerald-700: #15694b;
+      --emerald-50: #ecfdf5;
+      --emerald-100: #bbf7d0;
+
+      --border-hairline: rgba(19, 34, 56, 0.09);
+      --border-card: rgba(21, 44, 74, 0.15);
+      --border-frame: rgba(255, 255, 255, 0.85);
+
+      --shadow-sm: 0 3px 10px rgba(13, 27, 46, 0.06);
+      --shadow-md: 0 10px 24px rgba(13, 27, 46, 0.10);
+      --shadow-lg: 0 24px 56px rgba(13, 27, 46, 0.25);
+
+      --r-xl: 16px;
+      --r-lg: 12px;
+      --r-md: 9px;
+      --r-pill: 999px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background-color: var(--bg-canvas);
+      color: var(--ink-primary);
+      font-family: 'Cairo', 'Tajawal', sans-serif;
+      user-select: none;
+      -webkit-font-smoothing: antialiased;
+      position: relative;
+    }
+
+    .bg-wallpaper-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      background-color: #dfd9cc;
+      background-size: cover;
+      background-position: center center;
+      background-repeat: no-repeat;
+      transition: background-image 0.3s ease;
+    }
+
+    .bg-wallpaper-scrim {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      background:
+        radial-gradient(circle at 50% 0%, rgba(21, 44, 74, 0.18) 0%, transparent 62%),
+        linear-gradient(
+          180deg,
+          rgba(13, 27, 46, 0.24) 0%,
+          rgba(236, 232, 223, 0.38) 52%,
+          rgba(13, 27, 46, 0.24) 100%
+        );
+      pointer-events: none;
+    }
+
+    .viewport-shell {
+      position: relative;
+      z-index: 2;
+      width: 100vw;
+      height: 100vh;
+      padding: 0.92vh 0.88vw;
+      display: grid;
+      grid-template-rows: 9.8vh 1fr 4.4vh;
+      gap: 0.9vh;
+    }
+
+    .ico {
+      width: 1.05em;
+      height: 1.05em;
+      flex-shrink: 0;
+      display: inline-block;
+      vertical-align: -0.14em;
+    }
+
+    .ico-lg {
+      width: 1.2em;
+      height: 1.2em;
+    }
+
+    .icon-badge {
+      width: 25px;
+      height: 25px;
+      min-width: 25px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+    }
+
+    .icon-badge-soft-teal {
+      background: var(--teal-50);
+      border: 1px solid var(--teal-100);
+      color: var(--teal-700);
+    }
+
+    .icon-badge-soft-navy {
+      background: var(--surface-tint);
+      border: 1px solid var(--border-card);
+      color: var(--navy-800);
+    }
+
+    .icon-badge-soft-amber {
+      background: var(--amber-50);
+      border: 1px solid var(--amber-100);
+      color: var(--amber-700);
+    }
+
+    .header-bar {
+      background: linear-gradient(125deg, rgba(13, 27, 46, 0.96) 0%, rgba(21, 44, 74, 0.95) 56%, rgba(17, 94, 89, 0.94) 100%);
+      backdrop-filter: blur(12px);
+      color: #ffffff;
+      border-radius: var(--r-xl);
+      padding: 0 1.2vw;
+      display: grid;
+      grid-template-columns: 1.18fr 1.42fr 1.12fr;
+      align-items: center;
+      gap: 1vw;
+      box-shadow: var(--shadow-md);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      position: relative;
+      overflow: hidden;
+      min-height: 0;
+    }
+
+    .header-bar::after {
+      content: "";
+      position: absolute;
+      inset-inline-start: 0;
+      inset-inline-end: 0;
+      bottom: 0;
+      height: 3px;
+      background: linear-gradient(90deg, transparent, #f59e0b, #2dd4bf, #f59e0b, transparent);
+      opacity: 0.85;
+      pointer-events: none;
+    }
+
+    .date-pill-panel {
+      display: flex;
+      align-items: center;
+      gap: 0.72vw;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: var(--r-lg);
+      padding: 0.4vh 0.8vw;
+      min-width: 0;
+    }
+
+    .crest-box {
+      width: 5.5vh;
+      height: 5.5vh;
+      min-width: 42px;
+      min-height: 42px;
+      border-radius: 10px;
+      background: linear-gradient(160deg, rgba(245, 158, 11, 0.24), rgba(255, 255, 255, 0.06));
+      border: 1px solid rgba(253, 230, 138, 0.42);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      line-height: 1.05;
+    }
+
+    .crest-box .crest-sub {
+      font-size: clamp(7.5px, 0.62vw, 9.5px);
+      font-weight: 700;
+      color: #fde68a;
+    }
+
+    .crest-box .crest-main {
+      font-size: clamp(11px, 0.88vw, 14px);
+      font-weight: 900;
+      color: #ffffff;
+      margin-top: 2px;
+    }
+
+    .date-text-group {
+      min-width: 0;
+      text-align: right;
+    }
+
+    .date-day {
+      font-size: clamp(12.5px, 1.15vw, 17px);
+      font-weight: 900;
+      color: #fde68a;
+      line-height: 1.15;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .date-sub {
+      font-size: clamp(9.5px, 0.8vw, 11.8px);
+      font-weight: 700;
+      color: #f8fafc;
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .center-brand-panel {
+      text-align: center;
+      min-width: 0;
+      padding: 0 0.5vw;
+    }
+
+    .center-brand-panel h1 {
+      font-size: clamp(15.5px, 1.56vw, 24px);
+      font-weight: 900;
+      letter-spacing: -0.2px;
+      line-height: 1.18;
+      color: #ffffff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .center-brand-panel p {
+      font-size: clamp(10px, 0.88vw, 13px);
+      color: #e2e8f0;
+      font-weight: 600;
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+
+    .header-right-cluster {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 0.65vw;
+    }
+
+    .clock-widget {
+      text-align: left;
+      direction: ltr;
+      background: rgba(9, 19, 34, 0.48);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: var(--r-lg);
+      padding: 0.36vh 0.8vw;
+    }
+
+    .clock-digits-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 5px;
+    }
+
+    .clock-digits {
+      font-size: clamp(14.5px, 1.32vw, 19.5px);
+      font-weight: 900;
+      color: #ffffff;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.1;
+    }
+
+    .clock-period-label {
+      font-size: clamp(9.5px, 0.75vw, 11.2px);
+      font-weight: 700;
+      color: #99f6e4;
+      direction: rtl;
+      text-align: right;
+      white-space: nowrap;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 4px;
+    }
+
+    .btn-ghost-light {
+      background: #fffdf8;
+      color: var(--navy-950);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      border-radius: var(--r-md);
+      padding: 0.7vh 0.82vw;
+      font-family: inherit;
+      font-size: clamp(10.5px, 0.8vw, 12.2px);
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.14s ease, box-shadow 0.14s ease, background 0.14s ease;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.16);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .btn-ghost-light:hover {
+      background: #ffffff;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
+    }
+
+    .bento-grid {
+      display: grid;
+      grid-template-columns: 0.98fr 1.24fr 0.98fr;
+      gap: 0.85vw;
+      min-height: 0;
+      height: 100%;
+    }
+
+    .card-panel {
+      background: var(--surface);
+      backdrop-filter: blur(14px);
+      border-radius: var(--r-xl);
+      border: 1px solid var(--border-frame);
+      box-shadow: var(--shadow-md);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      height: 100%;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .card-header {
+      height: 4.7vh;
+      min-height: 33px;
+      padding: 0 0.9vw;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: #ffffff;
+      flex-shrink: 0;
+      border-bottom: 2px solid rgba(255, 255, 255, 0.16);
+    }
+
+    .card-header.hdr-navy {
+      background: linear-gradient(90deg, rgba(19, 34, 56, 0.98), rgba(30, 63, 102, 0.98));
+    }
+
+    .card-header.hdr-teal {
+      background: linear-gradient(90deg, rgba(17, 94, 89, 0.98), rgba(15, 118, 110, 0.98));
+    }
+
+    .card-header.hdr-slate {
+      background: linear-gradient(90deg, rgba(21, 44, 74, 0.98), rgba(17, 94, 89, 0.95));
+    }
+
+    .card-header h2 {
+      font-size: clamp(13px, 1.12vw, 17px);
+      font-weight: 800;
+      letter-spacing: -0.15px;
+      white-space: nowrap;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .header-pill {
+      font-size: clamp(9.5px, 0.73vw, 11.2px);
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: var(--r-pill);
+      background: rgba(255, 255, 255, 0.15);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      color: #ffffff;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .timetable-subbar {
+      background: var(--surface-subtle);
+      border-bottom: 1px solid var(--border-hairline);
+      padding: 0.36vh 0.65vw;
+      font-size: clamp(9.5px, 0.75vw, 11.2px);
+      font-weight: 700;
+      color: var(--ink-muted);
+      text-align: center;
+      flex-shrink: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+
+    .timetable-container {
+      flex: 1;
+      min-height: 0;
+      padding: 0.45vh 0.48vw;
+      display: flex;
+    }
+
+    table.schedule-grid {
+      width: 100%;
+      height: 100%;
+      border-collapse: separate;
+      border-spacing: 0 2.5px;
+      table-layout: fixed;
+    }
+
+    table.schedule-grid thead th {
+      background: var(--surface-tint);
+      color: var(--navy-900);
+      font-size: clamp(10px, 0.82vw, 11.8px);
+      font-weight: 800;
+      border-bottom: 1.5px solid rgba(21, 44, 74, 0.18);
+      text-align: center;
+      height: 3.1vh;
+    }
+
+    table.schedule-grid thead th:first-child {
+      border-start-start-radius: 7px;
+      border-end-start-radius: 7px;
+    }
+
+    table.schedule-grid thead th:last-child {
+      border-start-end-radius: 7px;
+      border-end-end-radius: 7px;
+    }
+
+    table.schedule-grid tbody tr {
+      background: rgba(255, 255, 255, 0.9);
+      transition: background 0.15s ease;
+    }
+
+    table.schedule-grid tbody tr.row-assembly {
+      background: rgba(239, 250, 248, 0.96);
+    }
+
+    table.schedule-grid tbody tr.row-break {
+      background: rgba(255, 251, 235, 0.97);
+    }
+
+    table.schedule-grid tbody tr.is-active-slot {
+      background: var(--emerald-100) !important;
+      box-shadow: inset 0 0 0 1.5px var(--emerald-700);
+    }
+
+    table.schedule-grid tbody td {
+      font-size: clamp(10.5px, 0.88vw, 13.2px);
+      font-weight: 700;
+      color: var(--ink-secondary);
+      padding: 0 0.35vw;
+      text-align: center;
+      vertical-align: middle;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    table.schedule-grid tbody td:first-child {
+      border-start-start-radius: 7px;
+      border-end-start-radius: 7px;
+      text-align: right;
+      font-weight: 800;
+      color: var(--ink-primary);
+      padding-inline-start: 0.6vw;
+    }
+
+    table.schedule-grid tbody td:last-child {
+      border-start-end-radius: 7px;
+      border-end-end-radius: 7px;
+    }
+
+    .slot-cell-inner {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .slot-ico-assembly { color: var(--teal-700); }
+    .slot-ico-class { color: var(--navy-800); }
+    .slot-ico-break { color: var(--amber-700); }
+
+    .slot-badge-now {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      background: var(--emerald-700);
+      color: #ffffff;
+      font-size: 9px;
+      font-weight: 800;
+      padding: 0 6px;
+      border-radius: var(--r-pill);
+      margin-inline-start: 6px;
+      vertical-align: middle;
+    }
+
+    .workshops-table-wrap {
+      flex: 1;
+      min-height: 0;
+      padding: 0.65vh 0.65vw;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    table.workshops-table {
+      width: 100%;
+      height: 100%;
+      border-collapse: separate;
+      border-spacing: 0 7px;
+      table-layout: fixed;
+    }
+
+    table.workshops-table thead th {
+      background: var(--surface-tint);
+      color: var(--navy-900);
+      font-size: clamp(10.5px, 0.85vw, 12.2px);
+      font-weight: 800;
+      border-bottom: 1.5px solid rgba(21, 44, 74, 0.2);
+      padding: 0.45vh 0.5vw;
+      text-align: right;
+      height: 3.4vh;
+    }
+
+    table.workshops-table thead th:first-child {
+      border-start-start-radius: 8px;
+      border-end-start-radius: 8px;
+    }
+
+    table.workshops-table thead th:last-child {
+      border-start-end-radius: 8px;
+      border-end-end-radius: 8px;
+    }
+
+    table.workshops-table tbody tr.wk-row {
+      background: var(--surface-solid);
+      box-shadow: 0 2px 8px rgba(13, 27, 46, 0.05);
+    }
+
+    table.workshops-table tbody td {
+      border-top: 1px solid var(--border-card);
+      border-bottom: 1px solid var(--border-card);
+      padding: 0.65vh 0.55vw;
+      vertical-align: middle;
+      font-size: clamp(11px, 0.9vw, 13.5px);
+      font-weight: 700;
+      color: var(--ink-secondary);
+      line-height: 1.35;
+    }
+
+    table.workshops-table tbody td:first-child {
+      border-inline-start: 4px solid var(--teal-600);
+      border-start-start-radius: 9px;
+      border-end-start-radius: 9px;
+      color: var(--navy-950);
+      font-weight: 800;
+    }
+
+    table.workshops-table tbody tr.wk-row-meeting td:first-child {
+      border-inline-start-color: var(--navy-800);
+    }
+
+    table.workshops-table tbody td:last-child {
+      border-inline-end: 1px solid var(--border-card);
+      border-start-end-radius: 9px;
+      border-end-end-radius: 9px;
+    }
+
+    .wk-title-cell {
+      display: flex;
+      align-items: flex-start;
+      gap: 7px;
+    }
+
+    .wk-person-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--emerald-50);
+      color: var(--emerald-700);
+      border: 1px solid var(--emerald-100);
+      border-radius: 7px;
+      padding: 2px 8px;
+      font-weight: 800;
+      font-size: clamp(10.5px, 0.86vw, 12.8px);
+    }
+
+    .wk-date-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--teal-50);
+      color: var(--teal-700);
+      border: 1px solid var(--teal-100);
+      border-radius: 7px;
+      padding: 2px 7px;
+      font-weight: 800;
+      font-size: clamp(9.8px, 0.76vw, 11.4px);
+    }
+
+    .wk-row-meeting .wk-date-chip {
+      background: var(--surface-tint);
+      color: var(--navy-800);
+      border-color: var(--border-card);
+    }
+
+    .wk-target-cell {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      color: var(--ink-muted);
+      font-size: clamp(10px, 0.82vw, 12px);
+      font-weight: 700;
+    }
+
+    .duty-stack {
+      flex: 1;
+      min-height: 0;
+      padding: 0.82vh 0.75vw;
+      display: flex;
+      flex-direction: column;
+      gap: 0.82vh;
+      overflow: hidden;
+    }
+
+    .duty-zone {
+      border: 1px solid var(--border-card);
+      border-radius: var(--r-lg);
+      padding: 0.78vh 0.82vw;
+      background: rgba(255, 253, 249, 0.95);
+      display: flex;
+      flex-direction: column;
+      gap: 0.62vh;
+      min-height: 0;
+    }
+
+    .duty-zone.zone-buses {
+      flex: 0.84;
+      border-top: 3.5px solid var(--teal-700);
+    }
+
+    .duty-zone.zone-cars {
+      flex: 1.16;
+      border-top: 3.5px solid var(--amber-600);
+      background: rgba(255, 251, 235, 0.65);
+    }
+
+    .duty-zone-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+
+    .duty-zone-head h3 {
+      font-size: clamp(12.2px, 1.04vw, 15.2px);
+      font-weight: 900;
+      color: var(--navy-950);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .count-pill {
+      font-size: clamp(9.5px, 0.73vw, 10.8px);
+      font-weight: 800;
+      background: var(--surface-solid);
+      color: var(--navy-800);
+      border: 1px solid var(--border-card);
+      padding: 1px 8px;
+      border-radius: var(--r-pill);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .roster-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.58vh 0.55vw;
+      flex: 1;
+      min-height: 0;
+      align-content: stretch;
+    }
+
+    .member-tile {
+      background: var(--surface-solid);
+      border: 1px solid var(--border-card);
+      border-radius: var(--r-md);
+      padding: 0 0.5vw;
+      font-size: clamp(11.2px, 0.94vw, 14px);
+      font-weight: 800;
+      color: var(--ink-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      box-shadow: 0 1px 3px rgba(13, 27, 46, 0.04);
+    }
+
+    .zone-buses .member-tile .ico { color: var(--teal-700); }
+    .zone-cars .member-tile .ico { color: var(--amber-700); }
+
+    .footer-strip {
+      background: var(--surface);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border-frame);
+      border-radius: var(--r-lg);
+      padding: 0 0.95vw;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1vw;
+      font-size: clamp(10.2px, 0.82vw, 12.2px);
+      font-weight: 700;
+      color: var(--ink-secondary);
+      box-shadow: var(--shadow-sm);
+      min-height: 0;
+    }
+
+    .footer-cluster {
+      display: flex;
+      align-items: center;
+      gap: 0.8vw;
+      white-space: nowrap;
+    }
+
+    .footer-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .footer-item .ico {
+      color: var(--navy-800);
+    }
+
+    .social-handle {
+      direction: ltr;
+      font-weight: 800;
+      color: var(--navy-800);
+    }
+
+    .status-chip {
+      font-size: clamp(9.5px, 0.73vw, 10.8px);
+      font-weight: 800;
+      padding: 1px 9px;
+      border-radius: var(--r-pill);
+      background: var(--teal-50);
+      color: var(--teal-700);
+      border: 1px solid var(--teal-100);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .btn-fs {
+      background: var(--navy-800);
+      color: #ffffff;
+      border: none;
+      border-radius: 7px;
+      padding: 0.34vh 0.72vw;
+      font-family: inherit;
+      font-size: clamp(10px, 0.76vw, 11.2px);
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .btn-fs:hover {
+      background: var(--navy-950);
+    }
+
+    .modal-scrim {
+      position: fixed;
+      inset: 0;
+      background: rgba(13, 27, 46, 0.65);
+      backdrop-filter: blur(5px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      padding: 16px;
+    }
+
+    .modal-scrim.open {
+      display: flex;
+    }
+
+    .modal-sheet {
+      background: var(--surface-solid);
+      width: min(880px, 95vw);
+      max-height: 92vh;
+      border-radius: var(--r-xl);
+      border: 1px solid var(--border-card);
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .modal-top {
+      background: var(--navy-950);
+      color: #ffffff;
+      padding: 11px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-top h3 {
+      font-size: 15px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .modal-body {
+      padding: 13px 16px;
+      overflow-y: auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .modal-section-bar {
+      grid-column: 1 / -1;
+      background: var(--surface-tint);
+      color: var(--navy-900);
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .input-box {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .input-box.span-2 {
+      grid-column: 1 / -1;
+    }
+
+    .input-box label {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--navy-900);
+    }
+
+    .input-box input,
+    .input-box textarea {
+      font-family: inherit;
+      font-size: 12.5px;
+      padding: 6px 9px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      color: var(--ink-primary);
+      background: #f8fafc;
+    }
+
+    .input-box input.ltr-field {
+      direction: ltr;
+      text-align: left;
+    }
+
+    .input-box textarea {
+      min-height: 50px;
+      resize: vertical;
+    }
+
+    .bg-hint {
+      font-size: 11px;
+      color: var(--ink-muted);
+      line-height: 1.45;
+    }
+
+    .modal-bottom {
+      padding: 10px 16px;
+      background: #f8fafc;
+      border-top: 1px solid var(--border-hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-m {
+      border: none;
+      border-radius: 8px;
+      padding: 6px 13px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-m-primary {
+      background: var(--teal-700);
+      color: #ffffff;
+    }
+
+    .btn-m-secondary {
+      background: #e2e8f0;
+      color: var(--ink-primary);
+    }
+
+    .btn-m-close {
+      background: transparent;
+      color: #ffffff;
+      font-size: 18px;
+      border: none;
+      cursor: pointer;
+      padding: 0 6px;
+    }
+  </style>
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" style="display: none;" aria-hidden="true">
+    <symbol id="ico-school" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
+      <path d="M6 12v5c3 3 9 3 12 0v-5"/>
+    </symbol>
+    <symbol id="ico-location" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/>
+      <circle cx="12" cy="10" r="3"/>
+    </symbol>
+    <symbol id="ico-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <rect width="18" height="18" x="3" y="4" rx="2"/>
+      <path d="M16 2v4M8 2v4M3 10h18"/>
+    </symbol>
+    <symbol id="ico-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="10"/>
+      <polyline points="12 6 12 12 16 14"/>
+    </symbol>
+    <symbol id="ico-sync" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+      <path d="M3 3v5h5"/>
+      <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/>
+      <path d="M16 16h5v5"/>
+    </symbol>
+    <symbol id="ico-schedule" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M8 2v4M16 2v4"/>
+      <rect width="18" height="18" x="3" y="4" rx="2"/>
+      <path d="M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"/>
+    </symbol>
+    <symbol id="ico-assembly" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/>
+      <line x1="4" x2="4" y1="22" y2="15"/>
+    </symbol>
+    <symbol id="ico-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 7v14"/>
+      <path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/>
+    </symbol>
+    <symbol id="ico-coffee" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M17 8h1a4 4 0 1 1 0 8h-1"/>
+      <path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/>
+      <line x1="6" x2="6" y1="2" y2="4"/>
+      <line x1="10" x2="10" y1="2" y2="4"/>
+      <line x1="14" x2="14" y1="2" y2="4"/>
+    </symbol>
+    <symbol id="ico-workshop" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+      <circle cx="9" cy="7" r="4"/>
+      <path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
+      <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+    </symbol>
+    <symbol id="ico-meeting" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+      <path d="m9 12 2 2 4-4"/>
+    </symbol>
+    <symbol id="ico-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/>
+      <circle cx="12" cy="7" r="4"/>
+    </symbol>
+    <symbol id="ico-users-group" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+      <circle cx="9" cy="7" r="4"/>
+      <path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
+      <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+    </symbol>
+    <symbol id="ico-duty" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M9 11l3 3L22 4"/>
+      <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+    </symbol>
+    <symbol id="ico-bus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M8 6v6M16 6v6M2 12h20"/>
+      <path d="M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2Z"/>
+      <circle cx="7.5" cy="16.5" r="1"/>
+      <circle cx="16.5" cy="16.5" r="1"/>
+    </symbol>
+    <symbol id="ico-car" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/>
+      <circle cx="7" cy="17" r="2"/>
+      <circle cx="17" cy="17" r="2"/>
+    </symbol>
+    <symbol id="ico-phone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+    </symbol>
+    <symbol id="ico-social" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="10"/>
+      <path d="M2 12h20"/>
+      <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+    </symbol>
+    <symbol id="ico-fullscreen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>
+    </symbol>
+  </svg>
+
+  <div class="bg-wallpaper-layer" id="bg-wallpaper-layer"></div>
+  <div class="bg-wallpaper-scrim"></div>
+
+  <div class="viewport-shell">
+    <header class="header-bar">
+      <div class="date-pill-panel">
+        <div class="crest-box">
+          <span class="crest-sub">وزارة التعليم</span>
+          <span class="crest-main">٥ - ٩</span>
+        </div>
+        <div class="date-text-group">
+          <div class="date-day">
+            <span class="icon-badge"><svg class="ico" aria-hidden="true"><use href="#ico-calendar"/></svg></span>
+            <span id="disp-day">الثلاثاء — TUESDAY</span>
+          </div>
+          <div class="date-sub" id="disp-dates">١ / ١٢ / ٢٠٢٦ م • ٢١ / جمادى الآخرة / ١٤٤٨هـ</div>
+        </div>
+      </div>
+
+      <div class="center-brand-panel">
+        <h1>
+          <span class="icon-badge"><svg class="ico ico-lg" aria-hidden="true"><use href="#ico-school"/></svg></span>
+          <span id="disp-school">مدرسة عباد بن بشر للبنين الصفوف (٥ - ٩)</span>
+        </h1>
+        <p>
+          <svg class="ico" aria-hidden="true"><use href="#ico-location"/></svg>
+          <span id="disp-region">محافظة الظاهرة — العام الدراسي ٢٠٢٦/٢٠٢٧م</span>
+        </p>
+      </div>
+
+      <div class="header-right-cluster">
+        <div class="clock-widget">
+          <div class="clock-digits-wrap">
+            <svg class="ico" style="color: #99f6e4;" aria-hidden="true"><use href="#ico-clock"/></svg>
+            <span class="clock-digits" id="live-clock">--:--:--</span>
+          </div>
+          <div class="clock-period-label" id="live-period-status">جاري تحديد الفترة...</div>
+        </div>
+        <button class="btn-ghost-light" id="open-editor-btn" type="button">
+          <svg class="ico" aria-hidden="true"><use href="#ico-sync"/></svg>
+          <span>تحديث / ربط الجدول</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="bento-grid">
+      <section class="card-panel" aria-label="برنامج اليوم الدراسي الشتوي">
+        <div class="card-header hdr-navy">
+          <h2>
+            <span class="icon-badge"><svg class="ico" aria-hidden="true"><use href="#ico-schedule"/></svg></span>
+            <span>برنامج اليوم الدراسي (الشتوي)</span>
+          </h2>
+          <span class="header-pill">
+            <svg class="ico" aria-hidden="true"><use href="#ico-clock"/></svg>
+            <span>صباحي • فترة واحدة</span>
+          </span>
+        </div>
+        <div class="timetable-subbar">
+          <svg class="ico" aria-hidden="true"><use href="#ico-calendar"/></svg>
+          <span id="disp-winter-note">يعمل بالتوقيت من ١/ ١١/ ٢٠٢٦ إلى ٢٥/ ٣/ ٢٠٢٧م</span>
+        </div>
+        <div class="timetable-container">
+          <table class="schedule-grid">
+            <thead>
+              <tr>
+                <th style="width: 34%;">الحصة / الفترة</th>
+                <th style="width: 16%;">المدة</th>
+                <th style="width: 25%;">من</th>
+                <th style="width: 25%;">إلى</th>
+              </tr>
+            </thead>
+            <tbody id="timetable-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card-panel" aria-label="مشاغل تربوية">
+        <div class="card-header hdr-teal">
+          <h2>
+            <span class="icon-badge"><svg class="ico" aria-hidden="true"><use href="#ico-workshop"/></svg></span>
+            <span>مشاغل تربوية</span>
+          </h2>
+          <span class="header-pill" id="workshops-count-chip">٢ برنامج</span>
+        </div>
+        <div class="workshops-table-wrap">
+          <table class="workshops-table" aria-label="جدول المشاغل التربوية واللقاءات">
+            <thead>
+              <tr>
+                <th style="width: 34%;">البرنامج / اللقاء</th>
+                <th style="width: 23%;">المنفذ / الحاضر</th>
+                <th style="width: 22%;">التاريخ</th>
+                <th style="width: 21%;">الفئة / الجهة</th>
+              </tr>
+            </thead>
+            <tbody id="workshops-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card-panel" aria-label="المناوبات اليومية">
+        <div class="card-header hdr-slate">
+          <h2>
+            <span class="icon-badge"><svg class="ico" aria-hidden="true"><use href="#ico-duty"/></svg></span>
+            <span>المناوبات اليومية</span>
+          </h2>
+          <span class="header-pill">
+            <svg class="ico" aria-hidden="true"><use href="#ico-bus"/></svg>
+            <span>الحافلات والسيارات</span>
+          </span>
+        </div>
+        <div class="duty-stack">
+          <div class="duty-zone zone-buses">
+            <div class="duty-zone-head">
+              <h3>
+                <span class="icon-badge icon-badge-soft-teal"><svg class="ico" aria-hidden="true"><use href="#ico-bus"/></svg></span>
+                <span>مناوبة الحافلات المدرسية</span>
+              </h3>
+              <span class="count-pill" id="buses-count">
+                <svg class="ico" aria-hidden="true"><use href="#ico-users-group"/></svg>
+                <span>٢ معلم</span>
+              </span>
+            </div>
+            <div class="roster-grid" id="buses-list"></div>
+          </div>
+
+          <div class="duty-zone zone-cars">
+            <div class="duty-zone-head">
+              <h3>
+                <span class="icon-badge icon-badge-soft-amber"><svg class="ico" aria-hidden="true"><use href="#ico-car"/></svg></span>
+                <span>مناوبة السيارات الخاصة</span>
+              </h3>
+              <span class="count-pill" id="cars-count">
+                <svg class="ico" aria-hidden="true"><use href="#ico-users-group"/></svg>
+                <span>٤ معلمين</span>
+              </span>
+            </div>
+            <div class="roster-grid" id="cars-list"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer-strip">
+      <div class="footer-cluster">
+        <span class="footer-item">
+          <svg class="ico" aria-hidden="true"><use href="#ico-school"/></svg>
+          <span>مدرسة عباد بن بشر للبنين (٥ - ٩)</span>
+        </span>
+        <span>•</span>
+        <span class="footer-item">
+          <svg class="ico" aria-hidden="true"><use href="#ico-phone"/></svg>
+          <span>هاتف: <strong id="disp-phone">22 495143</strong></span>
+        </span>
+        <span class="status-chip" id="sync-status-badge">وضع العرض المباشر</span>
+      </div>
+      <div class="footer-cluster">
+        <span class="footer-item">
+          <svg class="ico" aria-hidden="true"><use href="#ico-social"/></svg>
+          <span>الحساب الرسمي: <span class="social-handle" id="disp-handle">EduGovDhr7203</span></span>
+        </span>
+        <button class="btn-fs" id="fullscreen-btn" type="button">
+          <svg class="ico" aria-hidden="true"><use href="#ico-fullscreen"/></svg>
+          <span>ملء الشاشة</span>
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  <div class="modal-scrim" id="editor-backdrop" role="dialog" aria-modal="true" aria-labelledby="editor-title">
+    <div class="modal-sheet">
+      <div class="modal-top">
+        <h3 id="editor-title">
+          <svg class="ico" aria-hidden="true"><use href="#ico-sync"/></svg>
+          <span>تحديث البيانات، الخلفية، وروابط Google Sheets (CSV)</span>
+        </h3>
+        <button class="btn-m-close" id="close-editor-btn" type="button" aria-label="إغلاق">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="modal-section-bar">أولاً: صورة الخلفية للشاشة</div>
+        <div class="input-box">
+          <label for="inp-bg-url">رابط صورة الخلفية (OneDrive أو رابط مباشر)</label>
+          <input id="inp-bg-url" class="ltr-field" type="text" placeholder="رابط الصورة..." />
+        </div>
+        <div class="input-box">
+          <label for="inp-bg-file">أو اختر ملف الصورة مباشرة من الجهاز (مضمون بدون قيود تسجيل دخول)</label>
+          <input id="inp-bg-file" type="file" accept="image/*,.jfif" />
+        </div>
+        <div class="input-box span-2">
+          <span class="bg-hint">ملاحظة: رابط OneDrive الوزاري يتطلب أن يكون المتصفح مسجلاً بحساب الوزارة (EDU MOE OM)؛ وإذا لم تظهر الصورة تلقائياً، اختر ملف الصورة من الزر المجاور لتُحفظ كخلفية دائمة فوراً.</span>
+        </div>
+
+        <div class="modal-section-bar">ثانياً: الربط التلقائي مع جداول Google المنشورة بصيغة CSV (اختياري)</div>
+        <div class="input-box span-2">
+          <label for="inp-csv-settings">رابط CSV لورقة (إعدادات_الشاشة)</label>
+          <input id="inp-csv-settings" class="ltr-field" type="url" placeholder="https://docs.google.com/spreadsheets/d/e/.../pub?gid=...&single=true&output=csv" />
+        </div>
+        <div class="input-box">
+          <label for="inp-csv-duty">رابط CSV لورقة (المناوبات)</label>
+          <input id="inp-csv-duty" class="ltr-field" type="url" placeholder="https://docs.google.com/spreadsheets/d/e/.../pub?gid=...&single=true&output=csv" />
+        </div>
+        <div class="input-box">
+          <label for="inp-csv-workshops">رابط CSV لورقة (المشاغل_التربوية)</label>
+          <input id="inp-csv-workshops" class="ltr-field" type="url" placeholder="https://docs.google.com/spreadsheets/d/e/.../pub?gid=...&single=true&output=csv" />
+        </div>
+
+        <div class="modal-section-bar">ثالثاً: التعديل السريع المباشر</div>
+        <div class="input-box">
+          <label for="inp-day">اليوم</label>
+          <input id="inp-day" type="text" />
+        </div>
+        <div class="input-box">
+          <label for="inp-gregorian">التاريخ الميلادي</label>
+          <input id="inp-gregorian" type="text" />
+        </div>
+        <div class="input-box span-2">
+          <label for="inp-hijri">التاريخ الهجري</label>
+          <input id="inp-hijri" type="text" />
+        </div>
+
+        <div class="input-box">
+          <label for="inp-buses">مناوبة الحافلات المدرسية (اسم لكل سطر)</label>
+          <textarea id="inp-buses"></textarea>
+        </div>
+
+        <div class="input-box">
+          <label for="inp-cars">مناوبة السيارات الخاصة (اسم لكل سطر)</label>
+          <textarea id="inp-cars"></textarea>
+        </div>
+
+        <div class="input-box">
+          <label for="inp-wk1-title">المشغل الأول — العنوان</label>
+          <input id="inp-wk1-title" type="text" />
+        </div>
+        <div class="input-box">
+          <label for="inp-wk1-date">المشغل الأول — التاريخ / الفترة</label>
+          <input id="inp-wk1-date" type="text" />
+        </div>
+        <div class="input-box">
+          <label for="inp-wk1-person">المشغل الأول — المنفذ</label>
+          <input id="inp-wk1-person" type="text" />
+        </div>
+        <div class="input-box">
+          <label for="inp-wk1-target">المشغل الأول — الفئة المستهدفة</label>
+          <input id="inp-wk1-target" type="text" />
+        </div>
+
+        <div class="input-box">
+          <label for="inp-wk2-title">اللقاء / المشغل الثاني — العنوان</label>
+          <input id="inp-wk2-title" type="text" />
+        </div>
+        <div class="input-box">
+          <label for="inp-wk2-date">اللقاء / المشغل الثاني — التاريخ</label>
+          <input id="inp-wk2-date" type="text" />
+        </div>
+        <div class="input-box">
+          <label for="inp-wk2-person">اللقاء / المشغل الثاني — الحاضر</label>
+          <input id="inp-wk2-person" type="text" />
+        </div>
+        <div class="input-box">
+          <label for="inp-wk2-target">اللقاء / المشغل الثاني — المدرسة / الفئة</label>
+          <input id="inp-wk2-target" type="text" />
+        </div>
+      </div>
+      <div class="modal-bottom">
+        <div class="modal-actions">
+          <button class="btn-m btn-m-secondary" id="reset-default-btn" type="button">استعادة الافتراضي</button>
+        </div>
+        <div class="modal-actions">
+          <button class="btn-m btn-m-secondary" id="cancel-editor-btn" type="button">إلغاء</button>
+          <button class="btn-m btn-m-primary" id="save-editor-btn" type="button">حفظ وتحديث الشاشة</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "abad_bin_bishr_school_modern_v10";
+
+    const DEFAULT_BG_URL =
+      "https://moeom-my.sharepoint.com/:i:/r/personal/mohamed7732_moe_om/_layouts/15/onedrive.aspx?id=%2Fpersonal%2Fmohamed7732%5Fmoe%5Fom%2FDocuments%2F%D8%A7%D9%8A%D9%82%D9%88%D9%86%D8%A7%D8%AA%2FGemini%5FGenerated%5FImage%5Fpkfjb3pkfjb3pkfj%2Ejfif&parent=%2Fpersonal%2Fmohamed7732%5Fmoe%5Fom%2FDocuments%2F%D8%A7%D9%8A%D9%82%D9%88%D9%86%D8%A7%D8%AA&share=cQpUcxdbStSvQoe3cB59CV%2DGEgUD%2DYcc8phjF%2D8cqgxdjVYdHg";
+
+    function iconSvg(symbolId, extraClass = "") {
+      return `<svg class="ico ${extraClass}" aria-hidden="true"><use href="#${symbolId}"/></svg>`;
+    }
+
+    function iconBadgeSvg(symbolId, badgeClass = "") {
+      return `<span class="icon-badge ${badgeClass}">${iconSvg(symbolId)}</span>`;
+    }
+
+    function resolveWallpaperUrl(rawUrl) {
+      const trimmed = (rawUrl || "").trim();
+      if (!trimmed) return "";
+      if (trimmed.startsWith("data:image/")) return trimmed;
+      try {
+        const u = new URL(trimmed);
+        if (u.hostname.includes("sharepoint.com")) {
+          const idParam = u.searchParams.get("id");
+          if (idParam) {
+            return `${u.origin}${idParam}`;
+          }
+          u.searchParams.set("download", "1");
+          return u.toString();
+        }
+      } catch (e) {}
+      return trimmed;
+    }
+
+    const DEFAULT_DATA = {
+      backgroundUrl: DEFAULT_BG_URL,
+      backgroundDataUrl: "",
+      csvLinks: {
+        settings: "",
+        duty: "",
+        workshops: ""
+      },
+      school: "مدرسة عباد بن بشر للبنين الصفوف (٥ - ٩)",
+      region: "محافظة الظاهرة — العام الدراسي ٢٠٢٦/٢٠٢٧م",
+      winterNote: "يعمل بالتوقيت من ١/ ١١/ ٢٠٢٦ إلى ٢٥/ ٣/ ٢٠٢٧م",
+      day: "الثلاثاء — TUESDAY",
+      gregorianDate: "١ / ١٢ / ٢٠٢٦ م",
+      hijriDate: "٢١ / جمادى الآخرة / ١٤٤٨هـ",
+      phone: "22 495143",
+      handle: "EduGovDhr7203",
+      busDuty: [
+        "الأستاذ/ سالم الغافري",
+        "الأستاذ/ سليمان الحاتمي"
+      ],
+      carDuty: [
+        "الأستاذ/ أحمد الوائلي",
+        "الأستاذ/ خالد الرجيبي",
+        "الأستاذ/ فهد العبري",
+        "الأستاذ/ عبدالعزيز العبري"
+      ],
+      workshops: [
+        {
+          title: "سلاسل اللغة الإنجليزية للصفوف 5 - 8 (TTO-G5-8)",
+          dateLabel: "من 2026 / 12 / 1 إلى 2026 / 12 / 3",
+          person: "الأستاذ/ محمد سيف الغافري",
+          target: "الصفوف 5 - 8",
+          type: "workshop"
+        },
+        {
+          title: "حضور لقاء تربوي في مدرسة الغالية بنت ناصر للتعليم الأساسي (12 - 10)",
+          dateLabel: "2026 / 12 / 2",
+          person: "الأستاذ/ حمد الكلباني",
+          target: "مدرسة الغالية بنت ناصر للتعليم الأساسي (12 - 10)",
+          type: "meeting"
+        }
+      ],
+      periods: [
+        { name: "الطابور", duration: 15, from: "07:20", to: "07:35", displayFrom: "٧:٢٠", displayTo: "٧:٣٥", kind: "assembly" },
+        { name: "الحصة الأولى", duration: 40, from: "07:35", to: "08:15", displayFrom: "٧:٣٥", displayTo: "٨:١٥", kind: "class" },
+        { name: "الحصة الثانية", duration: 40, from: "08:20", to: "09:00", displayFrom: "٨:٢٠", displayTo: "٩:٠٠", kind: "class" },
+        { name: "الحصة الثالثة", duration: 40, from: "09:05", to: "09:45", displayFrom: "٩:٠٥", displayTo: "٩:٤٥", kind: "class" },
+        { name: "الحصة الرابعة", duration: 40, from: "09:50", to: "10:30", displayFrom: "٩:٥٠", displayTo: "١٠:٣٠", kind: "class" },
+        { name: "الفسحة", duration: 25, from: "10:30", to: "10:55", displayFrom: "١٠:٣٠", displayTo: "١٠:٥٥", kind: "break" },
+        { name: "الحصة الخامسة", duration: 40, from: "10:55", to: "11:35", displayFrom: "١٠:٥٥", displayTo: "١١:٣٥", kind: "class" },
+        { name: "الحصة السادسة", duration: 40, from: "11:40", to: "12:20", displayFrom: "١١:٤٠", displayTo: "١٢:٢٠", kind: "class" },
+        { name: "الحصة السابعة", duration: 40, from: "12:25", to: "13:05", displayFrom: "١٢:٢٥", displayTo: "١:٠٥", kind: "class" },
+        { name: "الحصة الثامنة", duration: 40, from: "13:10", to: "13:50", displayFrom: "١:١٠", displayTo: "١:٥٠", kind: "class" }
+      ]
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_DATA);
+        const parsed = JSON.parse(raw);
+        return {
+          ...structuredClone(DEFAULT_DATA),
+          ...parsed,
+          csvLinks: { ...DEFAULT_DATA.csvLinks, ...(parsed.csvLinks || {}) }
+        };
+      } catch (e) {
+        return structuredClone(DEFAULT_DATA);
+      }
+    }
+
+    function saveState(state) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    let appState = loadState();
+
+    function applyWallpaper() {
+      const layer = document.getElementById("bg-wallpaper-layer");
+      if (appState.backgroundDataUrl) {
+        layer.style.backgroundImage = `url("${appState.backgroundDataUrl}")`;
+        return;
+      }
+      const resolved = resolveWallpaperUrl(appState.backgroundUrl);
+      if (resolved) {
+        const rawEscaped = (appState.backgroundUrl || "").replace(/"/g, '"');
+        const resEscaped = resolved.replace(/"/g, '"');
+        layer.style.backgroundImage = `url("${resEscaped}"), url("${rawEscaped}")`;
+      } else {
+        layer.style.backgroundImage = "none";
+      }
+    }
+
+    function parseCSV(text) {
+      const rows = [];
+      let row = [];
+      let current = "";
+      let inQuotes = false;
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
+        const next = text[i + 1];
+        if (ch === '"') {
+          if (inQuotes && next === '"') {
+            current += '"';
+            i++;
+          } else {
+            inQuotes = !inQuotes;
+          }
+        } else if (ch === "," && !inQuotes) {
+          row.push(current.trim());
+          current = "";
+        } else if ((ch === "\n" || ch === "\r") && !inQuotes) {
+          if (ch === "\r" && next === "\n") i++;
+          row.push(current.trim());
+          if (row.some((cell) => cell !== "")) rows.push(row);
+          row = [];
+          current = "";
+        } else {
+          current += ch;
+        }
+      }
+      if (current.length > 0 || row.length > 0) {
+        row.push(current.trim());
+        if (row.some((cell) => cell !== "")) rows.push(row);
+      }
+      return rows;
+    }
+
+    async function syncFromGoogleSheets() {
+      const { settings, duty, workshops } = appState.csvLinks || {};
+      if (!settings && !duty && !workshops) return;
+
+      const badge = document.getElementById("sync-status-badge");
+      try {
+        if (settings) {
+          const res = await fetch(settings, { cache: "no-store" });
+          const rows = parseCSV(await res.text());
+          rows.forEach((r) => {
+            const key = (r[0] || "").trim();
+            const val = (r[1] || "").trim();
+            if (!val) return;
+            if (key.includes("المدرسة")) appState.school = val;
+            if (key.includes("اليوم")) appState.day = val;
+            if (key.includes("الميلادي")) appState.gregorianDate = val;
+            if (key.includes("الهجري")) appState.hijriDate = val;
+            if (key.includes("الحساب")) appState.handle = val;
+            if (key.includes("الهاتف")) appState.phone = val;
+            if (key.includes("الخلفية")) {
+              appState.backgroundUrl = val;
+              appState.backgroundDataUrl = "";
+            }
+          });
+        }
+
+        if (duty) {
+          const res = await fetch(duty, { cache: "no-store" });
+          const rows = parseCSV(await res.text());
+          const newBuses = [];
+          const newCars = [];
+          rows.forEach((r) => {
+            const typeCol = (r[2] || "").trim();
+            const namesCol = (r[3] || "").trim();
+            const statusCol = (r[4] || "نشط").trim();
+            if (!namesCol || statusCol === "مكتمل") return;
+            const splitNames = namesCol.split(/—|-|\n|،|,/).map((s) => s.trim()).filter(Boolean);
+            if (typeCol.includes("الحافلات")) newBuses.push(...splitNames);
+            if (typeCol.includes("السيارات")) newCars.push(...splitNames);
+          });
+          if (newBuses.length) appState.busDuty = newBuses;
+          if (newCars.length) appState.carDuty = newCars;
+        }
+
+        if (workshops) {
+          const res = await fetch(workshops, { cache: "no-store" });
+          const rows = parseCSV(await res.text());
+          const parsedWorkshops = [];
+          rows.forEach((r) => {
+            const title = (r[0] || "").trim();
+            const startD = (r[1] || "").trim();
+            const endD = (r[2] || "").trim();
+            const person = (r[3] || "").trim();
+            const target = (r[4] || "").trim();
+            const status = (r[5] || "نشط").trim();
+            if (!title || title.includes("عنوان المشغل") || title.includes("جدول المشاغل") || status === "مكتمل") return;
+            const dateLabel = startD && endD && startD !== endD ? `من ${startD} إلى ${endD}` : (startD || endD);
+            parsedWorkshops.push({
+              title,
+              dateLabel,
+              person,
+              target,
+              type: title.includes("لقاء") ? "meeting" : "workshop"
+            });
+          });
+          if (parsedWorkshops.length) appState.workshops = parsedWorkshops;
+        }
+
+        saveState(appState);
+        renderAll();
+        const nowTime = new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+        badge.textContent = `متصل بالجدول • آخر تحديث ${nowTime}`;
+      } catch (err) {
+        badge.textContent = "تعذر جلب الجدول (يعرض آخر نسخة محفوظة)";
+      }
+    }
+
+    function toMinutes(hhmm) {
+      const [h, m] = hhmm.split(":").map(Number);
+      return h * 60 + m;
+    }
+
+    function getCurrentPeriodIndex(periods, now = new Date()) {
+      const curMin = now.getHours() * 60 + now.getMinutes();
+      for (let i = 0; i < periods.length; i++) {
+        if (curMin >= toMinutes(periods[i].from) && curMin < toMinutes(periods[i].to)) {
+          return i;
+        }
+      }
+      return -1;
+    }
+
+    function arabicCountLabel(count, singular, dual, plural) {
+      if (count === 1) return `١ ${singular}`;
+      if (count === 2) return dual;
+      return `${count} ${plural}`;
+    }
+
+    function periodIconId(kind) {
+      if (kind === "assembly") return "ico-assembly";
+      if (kind === "break") return "ico-coffee";
+      return "ico-book";
+    }
+
+    function renderAll() {
+      applyWallpaper();
+
+      document.getElementById("disp-school").textContent = appState.school;
+      document.getElementById("disp-region").textContent = appState.region;
+      document.getElementById("disp-day").textContent = appState.day;
+      document.getElementById("disp-dates").textContent = `${appState.gregorianDate} • ${appState.hijriDate}`;
+      document.getElementById("disp-winter-note").textContent = appState.winterNote;
+      document.getElementById("disp-phone").textContent = appState.phone;
+      document.getElementById("disp-handle").textContent = appState.handle;
+
+      const activeIdx = getCurrentPeriodIndex(appState.periods);
+      const tbody = document.getElementById("timetable-body");
+      tbody.innerHTML = "";
+
+      appState.periods.forEach((p, idx) => {
+        const tr = document.createElement("tr");
+        if (p.kind === "break") tr.classList.add("row-break");
+        if (p.kind === "assembly") tr.classList.add("row-assembly");
+        if (idx === activeIdx) tr.classList.add("is-active-slot");
+
+        const tdName = document.createElement("td");
+        const inner = document.createElement("span");
+        inner.className = "slot-cell-inner";
+        const kindClass =
+          p.kind === "break" ? "slot-ico-break" : (p.kind === "assembly" ? "slot-ico-assembly" : "slot-ico-class");
+        inner.innerHTML = `${iconSvg(periodIconId(p.kind), kindClass)}<span>${p.name}</span>`;
+        tdName.appendChild(inner);
+
+        if (idx === activeIdx) {
+          const badge = document.createElement("span");
+          badge.className = "slot-badge-now";
+          badge.textContent = "الآن";
+          tdName.appendChild(badge);
+        }
+
+        const tdDur = document.createElement("td");
+        tdDur.textContent = `${p.duration} د`;
+
+        const tdFrom = document.createElement("td");
+        tdFrom.textContent = p.displayFrom;
+
+        const tdTo = document.createElement("td");
+        tdTo.textContent = p.displayTo;
+
+        tr.append(tdName, tdDur, tdFrom, tdTo);
+        tbody.appendChild(tr);
+      });
+
+      const statusEl = document.getElementById("live-period-status");
+      const statusText = activeIdx !== -1
+        ? `الفترة الحالية: ${appState.periods[activeIdx].name}`
+        : "خارج أوقات الحصص الرسمية";
+      statusEl.innerHTML = `${iconSvg("ico-clock")}<span>${statusText}</span>`;
+
+      const wkTbody = document.getElementById("workshops-tbody");
+      wkTbody.innerHTML = "";
+      const wkCountStr = arabicCountLabel(appState.workshops.length, "برنامج", "برنامجان", "برامج");
+      document.getElementById("workshops-count-chip").innerHTML =
+        `${iconSvg("ico-workshop")}<span>${wkCountStr}</span>`;
+
+      appState.workshops.forEach((wk) => {
+        const tr = document.createElement("tr");
+        tr.className = `wk-row ${wk.type === "meeting" ? "wk-row-meeting" : ""}`;
+
+        const tdTitle = document.createElement("td");
+        const titleIcon = wk.type === "meeting" ? "ico-meeting" : "ico-workshop";
+        const badgeMod = wk.type === "meeting" ? "icon-badge-soft-navy" : "icon-badge-soft-teal";
+        tdTitle.innerHTML = `<div class="wk-title-cell">${iconBadgeSvg(titleIcon, badgeMod)}<span>${wk.title}</span></div>`;
+
+        const tdPerson = document.createElement("td");
+        tdPerson.innerHTML = `<span class="wk-person-pill">${iconSvg("ico-user")}<span>${wk.person}</span></span>`;
+
+        const tdDate = document.createElement("td");
+        tdDate.innerHTML = `<span class="wk-date-chip">${iconSvg("ico-calendar")}<span>${wk.dateLabel}</span></span>`;
+
+        const tdTarget = document.createElement("td");
+        tdTarget.innerHTML = `<span class="wk-target-cell">${iconSvg("ico-school")}<span>${wk.target}</span></span>`;
+
+        tr.append(tdTitle, tdPerson, tdDate, tdTarget);
+        wkTbody.appendChild(tr);
+      });
+
+      const busesEl = document.getElementById("buses-list");
+      busesEl.innerHTML = "";
+      const busCountStr = arabicCountLabel(appState.busDuty.length, "معلم", "معلمان", "معلمين");
+      document.getElementById("buses-count").innerHTML =
+        `${iconSvg("ico-users-group")}<span>${busCountStr}</span>`;
+      appState.busDuty.forEach((name) => {
+        const div = document.createElement("div");
+        div.className = "member-tile";
+        div.innerHTML = `${iconSvg("ico-bus")}<span>${name}</span>`;
+        busesEl.appendChild(div);
+      });
+
+      const carsEl = document.getElementById("cars-list");
+      carsEl.innerHTML = "";
+      const carCountStr = arabicCountLabel(appState.carDuty.length, "معلم", "معلمان", "معلمين");
+      document.getElementById("cars-count").innerHTML =
+        `${iconSvg("ico-users-group")}<span>${carCountStr}</span>`;
+      appState.carDuty.forEach((name) => {
+        const div = document.createElement("div");
+        div.className = "member-tile";
+        div.innerHTML = `${iconSvg("ico-car")}<span>${name}</span>`;
+        carsEl.appendChild(div);
+      });
+    }
+
+    function updateClock() {
+      const now = new Date();
+      document.getElementById("live-clock").textContent = now.toLocaleTimeString("en-GB", {
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hour12: false
+      });
+    }
+
+    const backdrop = document.getElementById("editor-backdrop");
+    let pendingBgDataUrl = null;
+
+    document.getElementById("inp-bg-file").addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        pendingBgDataUrl = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    function openEditor() {
+      pendingBgDataUrl = null;
+      document.getElementById("inp-bg-file").value = "";
+      document.getElementById("inp-bg-url").value = appState.backgroundUrl || "";
+
+      document.getElementById("inp-csv-settings").value = appState.csvLinks?.settings || "";
+      document.getElementById("inp-csv-duty").value = appState.csvLinks?.duty || "";
+      document.getElementById("inp-csv-workshops").value = appState.csvLinks?.workshops || "";
+
+      document.getElementById("inp-day").value = appState.day;
+      document.getElementById("inp-gregorian").value = appState.gregorianDate;
+      document.getElementById("inp-hijri").value = appState.hijriDate;
+      document.getElementById("inp-buses").value = appState.busDuty.join("\n");
+      document.getElementById("inp-cars").value = appState.carDuty.join("\n");
+
+      const w1 = appState.workshops[0] || {};
+      const w2 = appState.workshops[1] || {};
+      document.getElementById("inp-wk1-title").value = w1.title || "";
+      document.getElementById("inp-wk1-date").value = w1.dateLabel || "";
+      document.getElementById("inp-wk1-person").value = w1.person || "";
+      document.getElementById("inp-wk1-target").value = w1.target || "";
+
+      document.getElementById("inp-wk2-title").value = w2.title || "";
+      document.getElementById("inp-wk2-date").value = w2.dateLabel || "";
+      document.getElementById("inp-wk2-person").value = w2.person || "";
+      document.getElementById("inp-wk2-target").value = w2.target || "";
+
+      backdrop.classList.add("open");
+    }
+
+    function closeEditor() {
+      backdrop.classList.remove("open");
+    }
+
+    document.getElementById("open-editor-btn").addEventListener("click", openEditor);
+    document.getElementById("close-editor-btn").addEventListener("click", closeEditor);
+    document.getElementById("cancel-editor-btn").addEventListener("click", closeEditor);
+
+    document.getElementById("save-editor-btn").addEventListener("click", async () => {
+      const newBgUrl = document.getElementById("inp-bg-url").value.trim();
+      if (pendingBgDataUrl) {
+        appState.backgroundDataUrl = pendingBgDataUrl;
+      } else if (newBgUrl !== appState.backgroundUrl) {
+        appState.backgroundUrl = newBgUrl;
+        appState.backgroundDataUrl = "";
+      }
+
+      appState.csvLinks = {
+        settings: document.getElementById("inp-csv-settings").value.trim(),
+        duty: document.getElementById("inp-csv-duty").value.trim(),
+        workshops: document.getElementById("inp-csv-workshops").value.trim()
+      };
+
+      appState.day = document.getElementById("inp-day").value.trim() || DEFAULT_DATA.day;
+      appState.gregorianDate = document.getElementById("inp-gregorian").value.trim() || DEFAULT_DATA.gregorianDate;
+      appState.hijriDate = document.getElementById("inp-hijri").value.trim() || DEFAULT_DATA.hijriDate;
+
+      const buses = document.getElementById("inp-buses").value.split("\n").map((s) => s.trim()).filter(Boolean);
+      const cars = document.getElementById("inp-cars").value.split("\n").map((s) => s.trim()).filter(Boolean);
+      if (buses.length) appState.busDuty = buses;
+      if (cars.length) appState.carDuty = cars;
+
+      appState.workshops = [
+        {
+          title: document.getElementById("inp-wk1-title").value.trim() || DEFAULT_DATA.workshops[0].title,
+          dateLabel: document.getElementById("inp-wk1-date").value.trim() || DEFAULT_DATA.workshops[0].dateLabel,
+          person: document.getElementById("inp-wk1-person").value.trim() || DEFAULT_DATA.workshops[0].person,
+          target: document.getElementById("inp-wk1-target").value.trim() || DEFAULT_DATA.workshops[0].target,
+          type: "workshop"
+        },
+        {
+          title: document.getElementById("inp-wk2-title").value.trim() || DEFAULT_DATA.workshops[1].title,
+          dateLabel: document.getElementById("inp-wk2-date").value.trim() || DEFAULT_DATA.workshops[1].dateLabel,
+          person: document.getElementById("inp-wk2-person").value.trim() || DEFAULT_DATA.workshops[1].person,
+          target: document.getElementById("inp-wk2-target").value.trim() || DEFAULT_DATA.workshops[1].target,
+          type: "meeting"
+        }
+      ];
+
+      saveState(appState);
+      renderAll();
+      closeEditor();
+      await syncFromGoogleSheets();
+    });
+
+    document.getElementById("reset-default-btn").addEventListener("click", () => {
+      appState = structuredClone(DEFAULT_DATA);
+      saveState(appState);
+      renderAll();
+      closeEditor();
+    });
+
+    document.getElementById("fullscreen-btn").addEventListener("click", () => {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen?.().catch(() => {});
+      } else {
+        document.exitFullscreen?.().catch(() => {});
+      }
+    });
+
+    renderAll();
+    updateClock();
+    syncFromGoogleSheets();
+    setInterval(updateClock, 1000);
+    setInterval(renderAll, 30000);
+    setInterval(syncFromGoogleSheets, 60000);
+  </script>
+</body>
+</html>
